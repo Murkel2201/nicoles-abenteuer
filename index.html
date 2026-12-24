@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#285b45">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Nicoles Abenteuer</title>
+<style>
+*{box-sizing:border-box}
+body{
+font-family:-apple-system,Arial,sans-serif;
+background:#f2f6f0;
+color:#244735;
+margin:0;
+padding:20px 15px 40px;
+}
+main{max-width:500px;margin:auto}
+header{
+background:linear-gradient(135deg,#285b45,#7b9c80);
+color:white;
+padding:28px 20px;
+border-radius:22px;
+text-align:center;
+}
+h1{margin:8px 0;font-size:28px}
+h2{font-size:21px}
+.card{
+background:white;
+padding:20px;
+margin-top:18px;
+border-radius:18px;
+box-shadow:0 3px 12px #00000012;
+}
+button{
+background:#286747;
+color:white;
+border:0;
+padding:14px 17px;
+border-radius:12px;
+font-size:16px;
+margin:5px 5px 5px 0;
+min-height:48px;
+}
+button:focus-visible{
+outline:3px solid orange;
+}
+nav{display:flex;flex-wrap:wrap;gap:5px}
+nav button{flex:1;font-size:14px}
+p{line-height:1.5}
+label{display:block;padding:12px 0}
+input{width:20px;height:20px;accent-color:#286747}
+small{color:#567263}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div style="font-size:38px">🌿</div>
+<h1>Nicoles Abenteuer</h1>
+<p>Rausgehen. Entdecken. Aufblühen.</p>
+</header>
+
+<div class="card">
+<nav>
+<button onclick="zeigen('abenteuer')">🌳 Abenteuer</button>
+<button onclick="zeigen('woche')">📅 Woche</button>
+<button onclick="zeigen('erfolge')">🏆 Erfolge</button>
+</nav>
+</div>
+
+<section id="abenteuer" class="card">
+<h2>🌳 Dein nächstes Abenteuer</h2>
+<p id="idee">Nicole, wie wäre es mit 20 Minuten frischer Luft? Danach warten Schach und Stricknadeln!</p>
+<button onclick="neueIdee()">🎲 Überrasch mich!</button>
+<button onclick="geschafft()">✅ Geschafft!</button>
+<h2>💪 Dein Motivationsschub</h2>
+<p id="motivation">Die Couch läuft nicht weg, Nicole! ❤️</p>
+<button onclick="motivieren()">Motivier mich!</button>
+</section>
+
+<section id="woche" class="card" hidden>
+<h2>📅 Deine Abenteuerwoche</h2>
+<label><input type="checkbox" id="tag0" onchange="speichern()"> Mittwoch: 20 Minuten spazieren</label>
+<label><input type="checkbox" id="tag1" onchange="speichern()"> Freitag: Ein kleines Abenteuer</label>
+<label><input type="checkbox" id="tag2" onchange="speichern()"> Sonntag: Etwas Schönes entdecken</label>
+<p><small>Neue Kalenderwoche, neue Ziele. Deine Häkchen werden auf diesem Gerät gespeichert.</small></p>
+<h2>🔔 Erinnerungen</h2>
+<p>Mittwoch und Freitag: 16:30 Uhr<br>Sonntag: 11:00 Uhr</p>
+<p><small>Automatische Benachrichtigungen richten wir später über Apples Erinnerungen-App ein.</small></p>
+</section>
+
+<section id="erfolge" class="card" hidden>
+<h2>🏆 Deine Erfolge</h2>
+<p>Du hast schon <strong id="anzahl">0</strong> kleine Abenteuer geschafft!</p>
+<p id="wochenstand"></p>
+<p>Jeder Spaziergang zählt. ❤️</p>
+</section>
+
+<div class="card">
+<h2>🧶 Zeit für dich</h2>
+<p>Schach und Sockenstricken gehören weiterhin dazu. Du musst nicht jeden Tag etwas unternehmen!</p>
+</div>
+</main>
+
+<script>
+const ideen=[
+"🌳 Entdecke einen neuen Spazierweg in deiner Nähe.",
+"🌊 Plane einen Spaziergang an der Eschbachtalsperre.",
+"☕ Verbinde einen Spaziergang mit einem Cafébesuch.",
+"🥾 Entdecke einen neuen Weg rund um Wermelskirchen.",
+"📷 Fotografiere bei einem Spaziergang drei schöne Dinge.",
+"👭 Informiere dich über eine geführte Wanderung."
+];
+const sprueche=[
+"Nicole, die Couch läuft nicht weg! ❤️",
+"Nur zehn Minuten draußen. Das schaffst du!",
+"Erst frische Luft, dann Schach! ♟️",
+"Die Stricknadeln warten auf dich! 🧶",
+"Ein kleiner Schritt ist besser als keiner."
+];
+const schluessel="nicoles-abenteuer";
+let daten={anzahl:0,woche:"",tage:[false,false,false]};
+try{
+const alt=JSON.parse(localStorage.getItem(schluessel));
+if(alt&&typeof alt==="object")daten={...daten,...alt};
+}catch(e){}
+function kalenderwoche(){
+const d=new Date();
+const x=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+x.setUTCDate(x.getUTCDate()+4-(x.getUTCDay()||7));
+const jahr=x.getUTCFullYear();
+const start=new Date(Date.UTC(jahr,0,1));
+return jahr+"-"+Math.ceil((((x-start)/86400000)+1)/7);
+}
+if(daten.woche!==kalenderwoche()){
+daten.woche=kalenderwoche();
+daten.tage=[false,false,false];
+}
+if(!Array.isArray(daten.tage)||daten.tage.length!==3){
+daten.tage=[false,false,false];
+}
+function sichern(){
+try{localStorage.setItem(schluessel,JSON.stringify(daten));}catch(e){}
+}
+function anzeigen(){
+document.getElementById("anzahl").textContent=daten.anzahl;
+document.getElementById("wochenstand").textContent=
+daten.tage.filter(Boolean).length+" von 3 Wochenzielen erledigt";
+daten.tage.forEach((wert,i)=>{
+document.getElementById("tag"+i).checked=wert;
+});
+}
+function zeigen(id){
+["abenteuer","woche","erfolge"].forEach(name=>{
+document.getElementById(name).hidden=name!==id;
+});
+}
+function neueIdee(){
+const feld=document.getElementById("idee");
+let auswahl=Math.floor(Math.random()*ideen.length);
+if(ideen.length>1&&feld.textContent===ideen[auswahl]){
+auswahl=(auswahl+1)%ideen.length;
+}
+feld.textContent=ideen[auswahl];
+}
+function motivieren(){
+document.getElementById("motivation").textContent=
+sprueche[Math.floor(Math.random()*sprueche.length)];
+}
+function geschafft(){
+daten.anzahl=Math.max(0,Number(daten.anzahl)||0)+1;
+sichern();
+anzeigen();
+alert("Super, Nicole! Wieder ein Abenteuer geschafft! 🎉");
+}
+function speichern(){
+daten.tage=daten.tage.map((_,i)=>
+document.getElementById("tag"+i).checked);
+sichern();
+anzeigen();
+}
+sichern();
+anzeigen();
+</script>
+</body>
+</html>
